@@ -1,0 +1,7 @@
+[package]
+name = "test-dualsense"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+dualsense-controller = "0.2"
