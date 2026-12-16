@@ -5,3 +5,4 @@ edition = "2021"
 
 [dependencies]
 dualsense-controller = "0.2"
+crossterm = "0.29.0"
