@@ -1,5 +1,6 @@
 pub(crate) use crossterm::style::Print;
 use dualsense_controller::{button::Button, DualSense};
+use std::ffi::os_str::Display;
 use std::thread;
 use std::time::Duration;
 use std::io::{stdout, Write};
@@ -8,10 +9,11 @@ use crossterm::{ExecutableCommand, cursor, terminal};
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("Recherche de la DualSense...");
     let mut controller = DualSense::run()?;
+    let mut stdout = stdout();
     println!("Manette connectée !");
 
-    stdout().execute(terminal::Clear(terminal::ClearType::All)).unwrap();
-    stdout().execute(cursor::Hide).unwrap();
+    stdout.execute(terminal::Clear(terminal::ClearType::All)).unwrap();
+    stdout.execute(cursor::Hide).unwrap();
 
     // Passe la barre lumineuse en vert pour confirmer la connexion
     controller.set_led_color(0, 255, 0);
@@ -20,6 +22,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         controller.update_input();
         gachettes(&controller);
         joysticks(&controller);
+        divers(&controller);
 
         if controller.is_button_down(Button::Triangle) {
             controller.set_led_color(155, 0, 0);
@@ -38,7 +41,7 @@ fn gachettes(controller: &DualSense) {
     let axe_l2 = controller.get_last_input().l2_axis() as f32 / 255.0;
     let axe_r2 = controller.get_last_input().r2_axis() as f32 / 255.0;
 
-    let mut stdout = stdout();
+
     stdout.execute(cursor::MoveTo(0, 0)).unwrap();
     stdout.execute(Print("=== Test manette Dualsense ===")).unwrap();
 
@@ -64,9 +67,9 @@ fn gachettes(controller: &DualSense) {
     stdout.flush().unwrap();
 }
 
-fn joysticks(controller: &DualSense) {
+fn joysticks(controller: &DualSense, stdout: &stdout) {
 
-    let mut stdout = stdout();
+
     let joystick_gauche: (f32, f32) = controller.get_left_stick_normalized();
     let joystick_droit:(f32, f32) = controller.get_right_stick_normalized();
     //Récup et affichage des valeurs du stick gauche
@@ -91,4 +94,12 @@ fn joysticks(controller: &DualSense) {
     stdout.execute(terminal::Clear(terminal::ClearType::UntilNewLine)).unwrap();
 
 }
+
+fn divers(controller: &DualSense) {
+    let etat_batterie = controller.get_last_input().battery_state();
+    stdout.execute(cursor::MoveTo(50, 3)).unwrap();
+    stdout.execute(Print(format!("{:?}", etat_batterie))).unwrap();
+    stdout.execute(terminal::Clear(terminal::ClearType::UntilNewLine)).unwrap();
+}
+
 
