@@ -1,9 +1,9 @@
 pub(crate) use crossterm::style::Print;
+//use std::io::Stdout;
 use dualsense_controller::{button::Button, DualSense};
-use std::ffi::os_str::Display;
 use std::thread;
 use std::time::Duration;
-use std::io::{stdout, Write};
+use std::io::{stdout, Stdout, Write};
 use crossterm::{ExecutableCommand, cursor, terminal};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -20,9 +20,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     loop {
         controller.update_input();
-        gachettes(&controller);
-        joysticks(&controller);
-        divers(&controller);
+        gachettes(&controller, &stdout);
+        joysticks(&controller, &stdout);
+        divers(&controller, &stdout);
 
         if controller.is_button_down(Button::Triangle) {
             controller.set_led_color(155, 0, 0);
@@ -37,7 +37,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
 }
 
-fn gachettes(controller: &DualSense) {
+fn gachettes(controller: &DualSense, mut stdout: &Stdout) {
     let axe_l2 = controller.get_last_input().l2_axis() as f32 / 255.0;
     let axe_r2 = controller.get_last_input().r2_axis() as f32 / 255.0;
 
@@ -58,7 +58,7 @@ fn gachettes(controller: &DualSense) {
     stdout.execute(cursor::MoveTo(20, 2)).unwrap();
     stdout.execute(Print("Valeur brute R2")).unwrap();
     stdout.execute(cursor::MoveTo(22, 3)).unwrap();
-    stdout.execute(Print(format!("{:3.0}/255", axe_l2 * 100.0))).unwrap();
+    stdout.execute(Print(format!("{:3.0}/255", axe_r2 * 100.0))).unwrap();
     stdout.execute(cursor::MoveTo(22, 4)).unwrap();
     let barre_r2 = "#".repeat((axe_r2 * 10.0).round() as usize);
     let barre_r2 = format!("{:10}", barre_r2);
@@ -67,7 +67,7 @@ fn gachettes(controller: &DualSense) {
     stdout.flush().unwrap();
 }
 
-fn joysticks(controller: &DualSense, stdout: &stdout) {
+fn joysticks(controller: &DualSense, mut stdout: &Stdout) {
 
 
     let joystick_gauche: (f32, f32) = controller.get_left_stick_normalized();
@@ -95,7 +95,7 @@ fn joysticks(controller: &DualSense, stdout: &stdout) {
 
 }
 
-fn divers(controller: &DualSense) {
+fn divers(controller: &DualSense, mut stdout: &Stdout){
     let etat_batterie = controller.get_last_input().battery_state();
     stdout.execute(cursor::MoveTo(50, 3)).unwrap();
     stdout.execute(Print(format!("{:?}", etat_batterie))).unwrap();
